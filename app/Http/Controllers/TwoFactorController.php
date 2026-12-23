@@ -41,6 +41,10 @@ class TwoFactorController extends Controller
         Cache::forget($attemptsKey);
         $r->session()->put('2fa_ok', true);
         $r->session()->regenerate();
+        
+        // Set a flag for welcome modal on first page load
+        $r->session()->flash('just_logged_in', true);
+        
         return redirect()->intended(route('dashboard'));
     }
 

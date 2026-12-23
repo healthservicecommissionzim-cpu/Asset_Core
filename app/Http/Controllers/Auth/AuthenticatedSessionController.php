@@ -29,6 +29,9 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
+        // Set a flag for welcome modal on first page load
+        $request->session()->flash('just_logged_in', true);
+
         return redirect()->intended(RouteServiceProvider::HOME);
     }
 

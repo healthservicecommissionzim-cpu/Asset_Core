@@ -107,5 +107,79 @@
     <main>{{ $slot }}</main>
   </div>
 </div>
+
+{{-- Welcome Modal - Shows on first page load after login --}}
+@if(session('just_logged_in'))
+  @php 
+    $hr = now()->hour; 
+    $greet = $hr < 12 ? 'Good morning' : ($hr < 18 ? 'Good afternoon' : 'Good evening');
+    $emoji = $hr < 12 ? '☀️' : ($hr < 18 ? '🌤️' : '🌙');
+  @endphp
+  <div id="welcomeModal" class="fixed inset-0 bg-gradient-to-br from-green-900/95 to-green-800/95 backdrop-blur-sm z-50 flex items-center justify-center p-4" 
+       x-data="{ show: true, progress: 100 }" 
+       x-show="show" 
+       style="display: none;" 
+       x-init="
+         setTimeout(() => show = true, 100);
+         let start = Date.now();
+         let duration = 3000;
+         let interval = setInterval(() => {
+           let elapsed = Date.now() - start;
+           progress = Math.max(0, 100 - (elapsed / duration * 100));
+           if (elapsed >= duration) {
+             clearInterval(interval);
+             show = false;
+           }
+         }, 50);
+       ">
+    <div @click.away="show = false" 
+         x-show="show" 
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0 scale-90"
+         x-transition:enter-end="opacity-100 scale-100"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100 scale-100"
+         x-transition:leave-end="opacity-0 scale-90"
+         class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden">
+      
+      {{-- Header with gradient --}}
+      <div class="bg-gradient-to-r from-green-800 to-green-600 px-8 py-10 text-center relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10">
+          <div class="absolute top-0 left-0 w-32 h-32 bg-white rounded-full -translate-x-16 -translate-y-16"></div>
+          <div class="absolute bottom-0 right-0 w-40 h-40 bg-white rounded-full translate-x-20 translate-y-20"></div>
+        </div>
+        <div class="relative">
+          <div class="text-7xl mb-4 animate-bounce" style="animation-duration: 2s;">{{ $emoji }}</div>
+          <h2 class="text-4xl font-bold text-white mb-2">{{ $greet }}!</h2>
+          <div class="h-1 w-20 bg-white/50 mx-auto rounded-full"></div>
+        </div>
+      </div>
+
+      {{-- Body --}}
+      <div class="px-8 py-8 text-center">
+        <p class="text-2xl font-semibold text-gray-900 mb-1">{{ auth()->user()->name }}</p>
+        <p class="text-sm text-green-700 font-medium mb-6">{{ auth()->user()->roleLabel() }}</p>
+        
+        <div class="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl px-6 py-5 mb-6">
+          <p class="text-gray-700 text-base font-medium mb-2">Welcome to HSC AssetCore</p>
+          <p class="text-gray-500 text-sm">{{ now()->format('l, F j, Y') }}</p>
+          <p class="text-gray-400 text-xs mt-1">{{ now()->format('g:i A') }}</p>
+        </div>
+
+        {{-- Progress bar --}}
+        <div class="bg-gray-200 h-1 rounded-full overflow-hidden mb-4">
+          <div class="bg-gradient-to-r from-green-600 to-green-400 h-full transition-all duration-50 ease-linear" 
+               :style="'width: ' + progress + '%'"></div>
+        </div>
+
+        <button @click="show = false" 
+                class="px-8 py-3 bg-gradient-to-r from-green-700 to-green-600 text-white rounded-lg hover:from-green-800 hover:to-green-700 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 font-medium">
+          Continue to Dashboard
+        </button>
+        <p class="text-xs text-gray-400 mt-3">Closing automatically in 3 seconds...</p>
+      </div>
+    </div>
+  </div>
+@endif
 </body>
 </html>
